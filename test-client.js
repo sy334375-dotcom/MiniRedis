@@ -1,7 +1,14 @@
 const net = require('net');
 
-const c = net.connect(6379, () => c.write('*1\r\n$4\r\nPING\r\n'));
-c.on('data', (d) => {
-  console.log('reply:', JSON.stringify(d.toString()));
-  c.end();
+function encode(...args) {
+  return `*${args.length}\r\n` +
+    args.map((a) => `$${Buffer.byteLength(a)}\r\n${a}\r\n`).join('');
+}
+
+const c = net.connect(6379, () => {
+  c.write(encode('SET', 'name', 'satish'));
+  setTimeout(() => c.write(encode('GET', 'name')), 200);
+  setTimeout(() => c.write(encode('GET', 'nokey')), 400);
+  setTimeout(() => c.end(), 600);
 });
+c.on('data', (d) => console.log('reply:', JSON.stringify(d.toString())));
