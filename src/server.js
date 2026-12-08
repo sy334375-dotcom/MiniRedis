@@ -22,6 +22,18 @@ const server = net.createServer((socket) => {
       } else {
         socket.write(`$${Buffer.byteLength(value)}\r\n${value}\r\n`);
       }
+      } else if (cmd === 'DEL') {
+      socket.write(store.delete(args[1]) ? ':1\r\n' : ':0\r\n');
+    } else if (cmd === 'EXISTS') {
+      socket.write(store.has(args[1]) ? ':1\r\n' : ':0\r\n');
+    } else if (cmd === 'INCR') {
+      const current = store.has(args[1]) ? Number(store.get(args[1])) : 0;
+      if (!Number.isInteger(current)) {
+        socket.write('-ERR value is not an integer\r\n');
+      } else {
+        store.set(args[1], String(current + 1));
+        socket.write(`:${current + 1}\r\n`);
+      }
     } else {
       socket.write('-ERR unknown command\r\n');
     }
