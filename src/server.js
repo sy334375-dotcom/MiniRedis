@@ -1,7 +1,17 @@
 ﻿const net = require('net');
 const { tryParse } = require('./resp');
 
-const store = new Map();
+const store = new Map(); // key -> { value, expiresAt }
+
+function getEntry(key) {
+  const entry = store.get(key);
+  if (!entry) return undefined;
+  if (entry.expiresAt !== null && Date.now() >= entry.expiresAt) {
+    store.delete(key);
+    return undefined;
+  }
+  return entry;
+}
 
 function handle(args, socket) {
   const cmd = args[0].toUpperCase();
@@ -9,25 +19,31 @@ function handle(args, socket) {
   if (cmd === 'PING') {
     socket.write('+PONG\r\n');
   } else if (cmd === 'SET') {
-    store.set(args[1], args[2]);
+    store.set(args[1], { value: args[2], expiresAt: null });
     socket.write('+OK\r\n');
   } else if (cmd === 'GET') {
-    const value = store.get(args[1]);
-    if (value === undefined) {
+    const entry = getEntry(args[1]);
+    if (!entry) {
       socket.write('$-1\r\n');
     } else {
-      socket.write(`$${Buffer.byteLength(value)}\r\n${value}\r\n`);
+      socket.write(`$${Buffer.byteLength(entry.value)}\r\n${entry.value}\r\n`);
     }
   } else if (cmd === 'DEL') {
-    socket.write(store.delete(args[1]) ? ':1\r\n' : ':0\r\n');
+    const existed = getEntry(args[1]) !== undefined;
+    store.delete(args[1]);
+    socket.write(existed ? ':1\r\n' : ':0\r\n');
   } else if (cmd === 'EXISTS') {
-    socket.write(store.has(args[1]) ? ':1\r\n' : ':0\r\n');
+    socket.write(getEntry(args[1]) ? ':1\r\n' : ':0\r\n');
   } else if (cmd === 'INCR') {
-    const current = store.has(args[1]) ? Number(store.get(args[1])) : 0;
+    const entry = getEntry(args[1]);
+    const current = entry ? Number(entry.value) : 0;
     if (!Number.isInteger(current)) {
       socket.write('-ERR value is not an integer\r\n');
     } else {
-      store.set(args[1], String(current + 1));
+      store.set(args[1], {
+        value: String(current + 1),
+        expiresAt: entry ? entry.expiresAt : null,
+      });
       socket.write(`:${current + 1}\r\n`);
     }
   } else {
@@ -58,4 +74,4 @@ const server = net.createServer((socket) => {
   socket.on('error', (err) => console.log('socket error:', err.message));
 });
 
-server.listen(6379, () => console.log('MiniRedis v4 on 6379'));
+server.listen(6379, () => console.log('MiniRedis v6a on 6379'));
