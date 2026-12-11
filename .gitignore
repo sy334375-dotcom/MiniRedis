@@ -1,1 +1,3 @@
 *.aof
+*.aof
+node_modules
