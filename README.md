@@ -31,6 +31,11 @@ Server listens on port 6379. Run tests with `npm test`.
 | fsync every second | <your number> |
 | FSYNC=always | <your number> |
 
+## Booking demo
+`booking/` is an Express service that uses MiniRedis through the `ioredis` client (`protocol: 2`) for seat holds (`SET ... EX 300 NX`).
+
+Load test: 1000 concurrent hold requests on 100 seats -> <held> holds granted, <rejected> rejected, 0 seats held by more than one user (<ms> ms).
+
 ## Limitations
 - Only string values
 - No AOF rewrite or compaction
