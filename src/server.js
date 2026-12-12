@@ -33,7 +33,16 @@ function execute(args) {
   const cmd = args[0].toUpperCase();
 
   if (cmd === 'PING') return '+PONG\r\n';
-  if (cmd === 'CLIENT') return '+OK\r\n';
+  if (cmd === 'CLIENT' || cmd === 'SELECT' || cmd === 'QUIT') return '+OK\r\n';
+  if (cmd === 'COMMAND') return '*0\r\n';
+  if (cmd === 'INFO') {
+    const info = '# Server\r\nredis_version:0.0.0-miniredis\r\n';
+    return `$${Buffer.byteLength(info)}\r\n${info}\r\n`;
+  }
+  if (cmd === 'ECHO') {
+    const msg = args[1] || '';
+    return `$${Buffer.byteLength(msg)}\r\n${msg}\r\n`;
+  }
 
   if (cmd === 'SET') {
     const [, key, value, ...opts] = args;
@@ -105,6 +114,7 @@ function execute(args) {
     return `:${Math.ceil((entry.expiresAt - Date.now()) / 1000)}\r\n`;
   }
 
+  console.log('unknown command:', args.join(' '));
   return '-ERR unknown command\r\n';
 }
 
@@ -164,4 +174,4 @@ const server = net.createServer((socket) => {
   socket.on('error', (err) => console.log('socket error:', err.message));
 });
 
-server.listen(6379, () => console.log('MiniRedis v7 on 6379'));
+server.listen(6379, () => console.log('MiniRedis v7b on 6379'));
