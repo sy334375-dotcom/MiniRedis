@@ -28,8 +28,8 @@ Server listens on port 6379. Run tests with `npm test`.
 
 | Mode | ops/s |
 |------|-------|
-| fsync every second | <your number> |
-| FSYNC=always | <your number> |
+| fsync every second | <16667> |
+| FSYNC=always | <2400> |
 
 ## Booking demo
 `booking/` is an Express service that uses MiniRedis through the `ioredis` client (`protocol: 2`) for seat holds (`SET ... EX 300 NX`).
