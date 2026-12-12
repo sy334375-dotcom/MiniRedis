@@ -35,4 +35,4 @@ Server listens on port 6379. Run tests with `npm test`.
 - Only string values
 - No AOF rewrite or compaction
 - Lengths are counted in JS characters, not bytes, for non-ASCII values
-- Not tested with redis-cli yet
+- Not tested with redis-cli yet "Works with the ioredis client (RESP2)"
